@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phosfor: Lanternfall, a lantern-lit roguelite</title>
+<meta name="description" content="A retro-inspired, electric blue and neon yellow showcase for indie studio Phosfor and their debut title Lanternfall, a lantern-lit roguelite following a moth knight relighting a sleeping city.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23062FFF'/%3E%3Crect x='3' y='1' width='2' height='1' fill='%23F5FF00'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23F5FF00'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%23FF62A0'/%3E%3Crect x='2' y='6' width='4' height='1' fill='%236CFF8E'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/handjet-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/geistmono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="js/vendor/lenis.css">
+<link rel="stylesheet" href="css/style.css">
+<style>/* speed-test copy: during the intro the key-art box is already full size and fully clipped; js/main.js
+   opens the clip exactly where the original grew the box, so the intro never re-lays out the hero (no layout shift). */
+html.js:not(.no-intro) .hero__media { width: 100vw; height: 100vh; clip-path: inset(50%); }</style>
+<!-- speed-test copy: the first-screen scripts are fetched in parallel while the rest of the page is still being sent
+     (the loader before </body> still runs them one after another, in the original order, after DOMContentLoaded) -->
+<link rel="preload" as="script" href="js/vendor/gsap.min.js">
+<link rel="preload" as="script" href="js/vendor/ScrollTrigger.min.js">
+<link rel="preload" as="script" href="js/vendor/CustomEase.min.js">
+<link rel="preload" as="script" href="js/vendor/lenis.min.js">
+<link rel="preload" as="script" href="js/pixels.js">
+<link rel="preload" as="script" href="js/main.js">
+</head>
+<body>
+<script>(function(d){d.classList.add('js');if(/[?&](skip-intro|static)/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-intro');})(document.documentElement);</script>
+
+<!-- Signature: pixel-bloom cursor trail -->
+<canvas class="bloom" id="bloom" aria-hidden="true"></canvas>
+
+<!-- Loader text layer (the growing media box lives inside the hero) -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__text">
+    <span class="loader__item mono">PHOSFOR GAMES · BOOTING LANTERNFALL</span>
+    <span class="loader__item loader__count"><span>LOADING</span> <b id="loaderCount">000</b></span>
+    <span class="loader__item mono">PRESS NOTHING. WE'VE GOT THIS.</span>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#hero" aria-label="Phosfor home">
+    <svg class="nav__mark" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="1"/><rect x="2" y="1" width="4" height="4"/><rect x="1" y="2" width="1" height="2"/><rect x="6" y="2" width="1" height="2"/><rect x="2" y="6" width="4" height="1"/><rect class="nav__mark-core" x="3" y="2" width="2" height="2"/></svg>
+    <span>phosfor</span>
+  </a>
+  <nav class="nav__links" id="navLinks" aria-label="Sections">
+    <a href="#hero">Lanternfall</a>
+    <a href="#handheld">Handheld</a>
+    <a href="#knight">The knight</a>
+    <a href="#worlds">Worlds</a>
+    <a href="#devlog">Devlog</a>
+    <a href="#studio">Studio</a>
+    <a class="nav__links-cta" href="#footer">Wishlist Lanternfall ▸</a>
+  </nav>
+  <div class="nav__right">
+    <div class="save mono" id="save" aria-live="polite"><i class="save__led"></i><span id="saveSlot">SAVE 01</span><span class="save__dot">·</span><span id="saveTime">00:00:00</span></div>
+    <a class="btn btn--acid nav__cta" href="#footer">Wishlist</a>
+    <button class="nav__menu" id="navMenu" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<main>
+<!-- §1 HERO -->
+<section class="hero" id="hero" data-accent="--acid" data-name="Lanternfall">
+  <div class="hero__sticky">
+    <div class="hero__media" id="heroMedia">
+      <img data-bb-src="assets/hero-keyart.webp" alt="A tiny armoured moth knight holding a glowing lantern on a pixel-art rooftop at dusk, chimneys and a sleeping city below" width="1600" height="1000" loading="eager" decoding="async">
+      <div class="hero__duo" id="heroDuo"><canvas id="heroPix"></canvas></div>
+    </div>
+    <div class="hero__words" aria-hidden="true">
+      <div class="hero__word hero__word--a" id="wordA">PHOS</div>
+      <div class="hero__word hero__word--b" id="wordB">FOR</div>
+    </div>
+    <h1 class="sr">Phosfor, indie studio. Lanternfall, out in spring.</h1>
+    <div class="hero__copy reveal-in">
+      <p class="label"><i class="px"></i>Indie studio · five humans · one moth</p>
+      <p class="hero__lede">We make small games with big lanterns.</p>
+      <p class="hero__body">Our debut, <em>Lanternfall</em>, is a lantern-lit roguelite about a moth knight relighting a sleeping city. Out in spring.</p>
+      <a class="btn btn--acid" href="#footer">Wishlist Lanternfall <span aria-hidden="true">▸</span></a>
+    </div>
+    <figure class="hero__card reveal-in" id="heroCard">
+      <div class="hero__cardin">
+        <img data-bb-src="assets/hero-keyart.webp" alt="Lanternfall key art: the moth knight Wick stands on a rooftop at dusk, lantern raised over a sleeping pixel city" width="1600" height="1000" loading="eager" decoding="async">
+        <canvas class="hero__gl" id="heroGL" aria-hidden="true"></canvas>
+        <span class="corner corner--tl"></span><span class="corner corner--tr"></span><span class="corner corner--bl"></span><span class="corner corner--br"></span>
+        <figcaption class="hero__cap mono"><span>LANTERNFALL · KEY ART</span><span class="hero__capfull">A CITY ASLEEP. ONE LANTERN LEFT.</span></figcaption>
+      </div>
+    </figure>
+    <p class="hero__hint mono reveal-in">Scroll to light the city <span aria-hidden="true">▾</span></p>
+  </div>
+</section>
+
+<!-- §2 HANDHELD -->
+<section class="handheld" id="handheld" data-accent="--pink" data-name="Handheld">
+  <div class="pixedge" id="pixedge" aria-hidden="true"></div>
+  <div class="handheld__sticky">
+    <canvas class="lasers" id="lasers" aria-hidden="true"></canvas>
+    <div class="handheld__word" id="hhWord" aria-hidden="true">POCKET</div>
+    <div class="handheld__intro">
+      <p class="label label--ink"><i class="px"></i>Handheld edition</p>
+      <h2 class="handheld__title">Built for thumbs, buses and one more run.</h2>
+      <p class="handheld__body">Runs cool on PC, handheld and console. Suspend anywhere, even halfway through a boss.</p>
+    </div>
+    <ul class="handheld__specs mono" aria-label="Handheld edition details">
+      <li><span>Frame</span><b>Locked 60</b></li>
+      <li><span>Battery</span><b>Moth-friendly</b></li>
+      <li><span>Cartridge</span><b id="cartState">Half in</b></li>
+    </ul>
+    <canvas class="stage3d" id="hhCanvas" aria-label="A blue handheld console turning in 3D with a Lanternfall cartridge sliding into its slot" role="img"></canvas>
+    <div class="floatcard" id="floatCard">
+      <div class="floatcard__top mono"><i></i><span>Now loading</span><i class="floatcard__tog"></i></div>
+      <p class="floatcard__name">LANTERNFALL</p>
+      <p class="floatcard__sub">handheld edition</p>
+      <a class="floatcard__btn" href="#footer"><span>Wishlist</span><span aria-hidden="true">▸</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- §3 KNIGHT -->
+<section class="knight" id="knight" data-accent="--mint" data-name="The knight">
+  <div class="knight__sticky">
+    <div class="knight__head">
+      <p class="label label--mint"><i class="px"></i>Character file · scanning</p>
+      <h2 class="knight__title">MEET WICK</h2>
+    </div>
+    <canvas class="stage3d" id="knCanvas" aria-label="Wick the moth knight on a glowing pedestal, turning into a mint wireframe hologram as you scroll" role="img"></canvas>
+    <svg class="knight__wires" id="knWires" aria-hidden="true"></svg>
+    <div class="callouts" id="callouts">
+      <div class="callout" data-anchor="lantern" data-at="0.12">
+        <p class="callout__k mono">Light radius</p><p class="callout__v" data-type="6 tiles">6 tiles</p>
+      </div>
+      <div class="callout" data-anchor="head" data-at="0.34">
+        <p class="callout__k mono">Class</p><p class="callout__v" data-type="Lantern Knight">Lantern Knight</p>
+      </div>
+      <div class="callout" data-anchor="body" data-at="0.58">
+        <p class="callout__k mono">Favourite snack</p><p class="callout__v" data-type="candle wax">candle wax</p>
+      </div>
+      <div class="callout callout--wide" data-anchor="wing" data-at="0.78">
+        <p class="callout__k mono">Field notes</p><p class="callout__v callout__v--s" data-type="Small, fuzzy, terribly brave. Zero sense of direction.">Small, fuzzy, terribly brave. Zero sense of direction.</p>
+      </div>
+    </div>
+    <div class="knight__count mono"><span>SCAN</span><b id="knCount">000</b></div>
+  </div>
+</section>
+
+<!-- §4 WORLDS -->
+<section class="worlds" id="worlds" data-accent="--cobalt" data-name="Worlds">
+  <div class="worlds__stickers" id="stickers" aria-hidden="true"></div>
+  <div class="worlds__titlewrap">
+    <div class="worlds__title">
+      <p class="label label--ink"><i class="px"></i>Every run reshuffles the streets</p>
+      <h2>FOUR WORLDS.<br>ONE LANTERN.</h2>
+      <p class="worlds__sub">Each world keeps its own boss, its own weather and exactly one secret cat.</p>
+    </div>
+  </div>
+  <div class="worlds__cards">
+    <article class="wcard wcard--1" data-from="-1">
+      <div class="wcard__img"><img src="assets/world-rooftops.webp" alt="Miniature diorama of crooked pixel rooftops with laundry lines and glowing chimney pots at dusk" width="640" height="800" loading="lazy" decoding="async"></div>
+      <div class="wcard__txt"><p class="mono">World · Rooftops</p><h3>Chimney hops and pigeons with opinions.</h3></div>
+    </article>
+    <article class="wcard wcard--2" data-from="1">
+      <div class="wcard__img"><img src="assets/world-sunken-market.webp" alt="Miniature flooded market of tiny stalls with lanterns reflected in shallow turquoise water" width="640" height="800" loading="lazy" decoding="async"></div>
+      <div class="wcard__txt"><p class="mono">World · Sunken Market</p><h3>Stalls under shallow water. Haggle with eels.</h3></div>
+    </article>
+    <article class="wcard wcard--3" data-from="-1">
+      <div class="wcard__img"><img src="assets/world-clockwork-woods.webp" alt="Miniature forest of brass gear trees with pink leaves and tiny lanterns hanging from the branches" width="640" height="800" loading="lazy" decoding="async"></div>
+      <div class="wcard__txt"><p class="mono">World · Clockwork Woods</p><h3>Trees that tick. Don't wake the big one.</h3></div>
+    </article>
+    <article class="wcard wcard--4" data-from="1">
+      <div class="wcard__img"><img src="assets/world-night-harbour.webp" alt="Miniature harbour at night with a dark lighthouse, bobbing boats and a single lantern on the pier" width="640" height="800" loading="lazy" decoding="async"></div>
+      <div class="wcard__txt"><p class="mono">World · Night Harbour</p><h3>Lighthouses gone dark. Bring a spare wick.</h3></div>
+    </article>
+  </div>
+</section>
+
+<!-- §5 DEVLOG -->
+<section class="devlog" id="devlog" data-accent="--pink" data-name="Devlog">
+  <div class="devlog__head">
+    <p class="label label--ink"><i class="px"></i>Notes from the burrow</p>
+    <h2 class="devlog__title">DEVLOG</h2>
+    <p class="devlog__sub">Posted every other Friday, usually with crumbs on the keyboard.</p>
+  </div>
+  <div class="fan" id="fan">
+    <article class="fcard" style="--c:var(--cobalt);--i:0">
+      <div class="fcard__img"><img src="assets/devlog-01.webp" alt="Pencil concept sketch of a small moth knight with antennae and a lantern on a desk under coloured light" width="560" height="700" loading="lazy" decoding="async"></div>
+      <p class="fcard__patch mono">Patch 0.1</p><h3>First sketch</h3><p>Wick began as a doodle on a receipt. The antennae came later.</p>
+    </article>
+    <article class="fcard" style="--c:var(--acid);--i:1">
+      <div class="fcard__img"><img src="assets/devlog-02.webp" alt="Printed pixel tileset sheets and a tiny tiled rooftop model on a cutting mat" width="560" height="700" loading="lazy" decoding="async"></div>
+      <p class="fcard__patch mono">Patch 0.4</p><h3>16 × 16 forever</h3><p>We redrew every tile at sixteen pixels. Twice. Worth it.</p>
+    </article>
+    <article class="fcard" style="--c:var(--pink);--i:2">
+      <div class="fcard__img"><img src="assets/devlog-03.webp" alt="Toy piano, cassette recorder and a kettle set up as a soundtrack recording corner" width="560" height="700" loading="lazy" decoding="async"></div>
+      <p class="fcard__patch mono">Patch 0.7</p><h3>Hummable</h3><p>Juno recorded the main theme on a toy piano and a kettle.</p>
+    </article>
+    <article class="fcard" style="--c:var(--white);--i:3">
+      <div class="fcard__img"><img src="assets/devlog-04.webp" alt="Playtest table with handheld consoles, sticky notes and pizza boxes seen from above" width="560" height="700" loading="lazy" decoding="async"></div>
+      <p class="fcard__patch mono">Patch 0.9</p><h3>Playtest night</h3><p>Forty strangers, six pizzas, one bug that made every moth explode.</p>
+    </article>
+    <article class="fcard" style="--c:var(--cobalt);--i:4">
+      <div class="fcard__img"><img src="assets/devlog-05.webp" alt="Enamel pins shaped like a lantern, a moth and a coin on a mint felt board" width="560" height="700" loading="lazy" decoding="async"></div>
+      <p class="fcard__patch mono">Patch 1.0</p><h3>Pin drop</h3><p>Enamel pins for the first thousand wishlists. They glow, obviously.</p>
+    </article>
+  </div>
+
+  <div class="slab" id="slab">
+    <p class="slab__label mono">Things you'll do between naps</p>
+    <div class="slab__side slab__side--l" aria-hidden="true">
+      <div class="slab__box" id="slabBoxL">
+        <img src="assets/feature-lantern-puzzles.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="assets/feature-moth-jousting.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="assets/feature-candle-crafting.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="assets/feature-rooftop-races.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="assets/feature-sleepy-bosses.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+        <img src="assets/feature-secret-cats.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="slab__side slab__side--r" aria-hidden="true">
+      <div class="slab__box slab__box--icon" id="slabBoxR"><div class="slab__icon" id="slabIcon"></div><p class="mono" id="slabStat">LEVEL 01</p></div>
+    </div>
+    <ul class="slab__list" id="slabList">
+      <li data-icon="lantern" data-stat="12 light puzzles"><span class="w w--d">Lantern puzzles</span><span class="w w--h">Lantern puzzles</span></li>
+      <li data-icon="star" data-stat="Joust on moths"><span class="w w--d">Moth jousting</span><span class="w w--h">Moth jousting</span></li>
+      <li data-icon="coin" data-stat="40 wax recipes"><span class="w w--d">Candle crafting</span><span class="w w--h">Candle crafting</span></li>
+      <li data-icon="key" data-stat="Ghost-race friends"><span class="w w--d">Rooftop races</span><span class="w w--h">Rooftop races</span></li>
+      <li data-icon="moon" data-stat="8 drowsy bosses"><span class="w w--d">Sleepy bosses</span><span class="w w--h">Sleepy bosses</span></li>
+      <li data-icon="mushroom" data-stat="Find all 4"><span class="w w--d">Secret cats</span><span class="w w--h">Secret cats</span></li>
+    </ul>
+    <p class="slab__more">…and plenty more we can't spoil yet.</p>
+  </div>
+
+  <div class="faq">
+    <h2 class="faq__title">Questions players ask</h2>
+    <div class="faq__list" id="faq">
+      <div class="faq__item"><button class="faq__q" aria-expanded="false"><span>When does Lanternfall come out?</span><i aria-hidden="true"></i></button><div class="faq__a"><p>Spring. We'll name the exact day once the last sleepy boss stops clipping through walls.</p></div></div>
+      <div class="faq__item"><button class="faq__q" aria-expanded="false"><span>What can I play it on?</span><i aria-hidden="true"></i></button><div class="faq__a"><p>PC, handheld and console. The handheld build is the one we secretly play on the bus.</p></div></div>
+      <div class="faq__item"><button class="faq__q" aria-expanded="false"><span>Are there microtransactions?</span><i aria-hidden="true"></i></button><div class="faq__a"><p>None. You buy the game, you get the whole game. Hats are found, never sold.</p></div></div>
+      <div class="faq__item"><button class="faq__q" aria-expanded="false"><span>Can I play with a friend?</span><i aria-hidden="true"></i></button><div class="faq__a"><p>Yes: couch co-op. Player two joins as a firefly who carries spare light and terrible jokes.</p></div></div>
+      <div class="faq__item"><button class="faq__q" aria-expanded="false"><span>How long is a run?</span><i aria-hidden="true"></i></button><div class="faq__a"><p>Twenty to forty minutes. Long enough for a cup of tea, short enough for one more go.</p></div></div>
+    </div>
+  </div>
+
+  <div class="gift">
+    <div class="gift__inner">
+      <p class="label label--ink"><i class="px"></i>Free and genuinely helpful</p>
+      <h2 class="gift__title">A wishlist is the nicest thing you can give a tiny studio.</h2>
+      <a class="btn btn--ink" href="#footer">Wishlist Lanternfall <span aria-hidden="true">▸</span></a>
+    </div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__band ticker__band--a"><div class="ticker__track" data-dir="-1"></div></div>
+      <div class="ticker__band ticker__band--b"><div class="ticker__track" data-dir="1"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="studio" id="studio" data-accent="--cobalt" data-name="Studio">
+  <div class="studio__head">
+    <p class="label label--ink"><i class="px"></i>The burrow</p>
+    <h2 class="studio__title">Small team. Big lanterns. Zero microtransactions.</h2>
+  </div>
+  <div class="studio__row" id="studioRow">
+    <figure><img src="assets/team-desk-01.webp" alt="Pixel artist's desk with a drawing tablet, tiny figurines and a pink desk lamp" loading="lazy" decoding="async"><figcaption class="mono">Ines · pixels &amp; animation</figcaption></figure>
+    <figure><img src="assets/team-desk-02.webp" alt="Programmer's desk with two monitors of code, a mint mug and a moth plush" loading="lazy" decoding="async"><figcaption class="mono">Tomás · code &amp; tea</figcaption></figure>
+    <figure><img src="assets/team-desk-03.webp" alt="Music corner with a small synth, headphones on a stand and a toy piano" loading="lazy" decoding="async"><figcaption class="mono">Juno · music &amp; sound</figcaption></figure>
+    <figure><img src="assets/team-desk-04.webp" alt="Crafting table covered in paper level maps, washi tape and a cutting mat" loading="lazy" decoding="async"><figcaption class="mono">Kofi &amp; Mei · levels &amp; production</figcaption></figure>
+  </div>
+</section>
+</main>
+
+<!-- §6 FOOTER -->
+<footer class="footer" id="footer" data-accent="--acid" data-name="Save file">
+  <div class="footer__top">
+    <div class="footer__lead">
+      <p class="label label--acid"><i class="px"></i>Newsletter</p>
+      <h2 class="footer__title">Get the save file.</h2>
+      <p class="footer__body">One letter a month: devlog notes, early builds, zero spam. Unsubscribe whenever, no hard feelings.</p>
+    </div>
+    <form class="savecard" id="saveForm" novalidate>
+      <div class="savecard__bar mono"><span>SAVE FILE · SLOT 02</span><span>EMPTY</span></div>
+      <label class="mono" for="email">Your email</label>
+      <input id="email" name="email" type="email" placeholder="you@yourcastle.net" autocomplete="email" required>
+      <label class="savecard__check"><input type="checkbox" required> <span>Send me early builds to break.</span></label>
+      <button class="btn btn--cobalt" type="submit">Save game <span aria-hidden="true">▸</span></button>
+      <p class="savecard__msg mono" id="saveMsg" role="status"></p>
+    </form>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" id="marquee"><span>PRESS START<i class="sep"></i></span><span>PRESS START<i class="sep"></i></span><span>PRESS START<i class="sep"></i></span></div>
+    <a class="pill pill--1" href="#footer" tabindex="-1">Community server ↗</a>
+    <a class="pill pill--2" href="#footer" tabindex="-1">Press kit ↗</a>
+  </div>
+  <div class="footer__bar">
+    <span class="mono">© 2026 Phosfor Games · made by five people and a moth</span>
+    <a class="btn btn--acid btn--s" href="#hero">Back to the start ▴</a>
+    <nav class="footer__links mono" aria-label="Footer"><a href="#footer">Press kit</a><a href="#footer">Mailbag</a><a href="#footer">Privacy</a><a href="#footer">Credits</a></nav>
+  </div>
+  <p class="footer__credit">Vibe coded by Agha Ajab Khan</p>
+</footer>
+
+<script>
+/* Phosfor page script loader (speed build). Same files and order as the original page, except the 3D
+   (three r158, LPS model loader, scenes) loads after the intro has finished and the page has loaded - on the first
+   scroll / pointer / key / touch, or as soon as the page is scrolled past 50 px - and is then attached by
+   js/main.js (window.BB_attach3D). Until then only a low-priority prefetch of those files runs. The 3D
+   stages all sit below the first screen, so nothing visible changes. */
+(function () {
+  var P = {"phosfor-gsap-min.js": "js/vendor/gsap.min.js", "phosfor-scrolltrigger-min.js": "js/vendor/ScrollTrigger.min.js", "phosfor-customease-min.js": "js/vendor/CustomEase.min.js", "phosfor-lenis-min.js": "js/vendor/lenis.min.js", "phosfor-three-min.js": "js/vendor/three.min.js", "phosfor-lps-model.js": "js/vendor/lps-model.js", "phosfor-pixels.js": "js/pixels.js", "phosfor-scenes.js": "js/scenes.js", "phosfor-fast-main2.js": "js/main.js"};
+  var EARLY = ['phosfor-gsap-min.js', 'phosfor-scrolltrigger-min.js', 'phosfor-customease-min.js', 'phosfor-lenis-min.js', 'phosfor-pixels.js', 'phosfor-fast-main2.js'];
+  var LATE = ['phosfor-three-min.js', 'phosfor-lps-model.js', 'phosfor-scenes.js'];
+  var MODELS = ['handheld', 'mothknight'];
+  function url(f) { return P[f]; }
+  function chain(list, done) {
+    var i = 0;
+    (function next() {
+      if (i >= list.length) { if (done) done(); return; }
+      var s = document.createElement('script'); s.src = url(list[i++]); s.onload = next; s.onerror = next; document.body.appendChild(s);
+    })();
+  }
+  var EV = ['wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown'], wanted = false, started = false;
+  var CALM = /[?&]static/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function introDone() { return !!window.BB_INTRO_DONE; }
+  function loaded() { return document.readyState === 'complete'; }
+  function startLate() {
+    if (started || !wanted || !loaded() || !introDone()) return; started = true;
+    chain(LATE, function () { if (window.BB_attach3D) window.BB_attach3D(); });
+  }
+  function late() {
+    if (wanted) return; wanted = true;
+    EV.forEach(function (n) { window.removeEventListener(n, late, true); });
+    startLate();
+  }
+  function prefetch() {
+    LATE.map(url).concat(MODELS.map(function (m) { return (window.BB_MODEL_BASE || 'models/') + m + '.js'; })).forEach(function (h) {
+      var l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l);
+    });
+  }
+  function boot() {
+      setTimeout(function () { chain(EARLY); }, 0);
+      EV.forEach(function (e) { window.addEventListener(e, late, { capture: true, passive: true }); });
+      /* a visitor who lands mid-page (scroll restore, #anchor link) gets the 3D without waiting for input */
+      var onScroll = function () { if ((window.scrollY || 0) > 50) { window.removeEventListener('scroll', onScroll); late(); } };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      /* the late files are fetched (not run) once the page has loaded and the intro is over, so they never compete
+         with the first screen */
+      var idle = function () {
+        if (!loaded() || !introDone() || idle.done) return; idle.done = true;
+        startLate();
+        if ((window.scrollY || 0) > 50) { late(); return; }
+        (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(CALM ? late : prefetch, { timeout: 1500 });
+      };
+      window.addEventListener('load', idle); window.addEventListener('bb:introdone', idle);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
+
